@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop AI</title>
+<style>
+  body { font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 16px; background: #f4f4f7; }
+  #chat { height: 65vh; overflow-y: auto; background: white; border-radius: 12px; padding: 12px; }
+  .msg { padding: 10px 14px; margin: 8px 0; border-radius: 12px; white-space: pre-wrap; }
+  .user { background: #2563eb; color: white; margin-left: 60px; }
+  .ai { background: #e5e7eb; margin-right: 60px; }
+  form { display: flex; gap: 8px; margin-top: 12px; }
+  input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 8px; }
+  button { padding: 12px 20px; border: 0; border-radius: 8px; background: #2563eb; color: white; }
+</style>
+</head>
+<body>
+<h2>Shop AI Assistant</h2>
+<div id="chat"></div>
+<form id="form">
+  <input id="q" placeholder="Ask about our shop..." maxlength="300" required>
+  <button>Send</button>
+</form>
+<script>
+const chat = document.getElementById("chat");
+const q = document.getElementById("q");
+
+function add(text, who) {
+  const div = document.createElement("div");
+  div.className = "msg " + who;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+document.getElementById("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const question = q.value;
+  q.value = "";
+  add(question, "user");
+  const reply = add("Thinking...", "ai");
+  try {
+    const res = await fetch("/ask", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question})
+    });
+    if (!res.ok) throw new Error();
+    reply.textContent = (await res.json()).answer;
+  } catch {
+    reply.textContent = "Error. Please try again.";
+  }
+};
+</script>
+</body>
+</html>
