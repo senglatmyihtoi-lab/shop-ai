@@ -5,23 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop AI</title>
 <style>
-  body { font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 16px; background: #f4f4f7; }
-  #chat { height: 65vh; overflow-y: auto; background: white; border-radius: 12px; padding: 12px; }
-  .msg { padding: 10px 14px; margin: 8px 0; border-radius: 12px; white-space: pre-wrap; }
-  .user { background: #2563eb; color: white; margin-left: 60px; }
-  .ai { background: #e5e7eb; margin-right: 60px; }
+  * { box-sizing: border-box; }
+  html { background: radial-gradient(circle at top, #1e1b4b, #020617) fixed; min-height: 100%; }
+  body { margin: 0; padding: 16px; font-family: sans-serif; color: white; }
+  canvas { position: fixed; inset: 0; z-index: -1; }
+  .wrap { max-width: 600px; margin: auto; perspective: 1000px; }
+  .scene { height: 110px; display: flex; justify-content: center; align-items: center; perspective: 500px; }
+  .cube { width: 60px; height: 60px; position: relative; transform-style: preserve-3d; animation: spin 8s linear infinite; }
+  .cube div { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; border: 2px solid #67e8f9; background: rgba(99,102,241,.35); }
+  .cube div:nth-child(1) { transform: translateZ(30px); }
+  .cube div:nth-child(2) { transform: rotateY(180deg) translateZ(30px); }
+  .cube div:nth-child(3) { transform: rotateY(90deg) translateZ(30px); }
+  .cube div:nth-child(4) { transform: rotateY(-90deg) translateZ(30px); }
+  .cube div:nth-child(5) { transform: rotateX(90deg) translateZ(30px); }
+  .cube div:nth-child(6) { transform: rotateX(-90deg) translateZ(30px); }
+  @keyframes spin { to { transform: rotateX(360deg) rotateY(360deg); } }
+  h2 { text-align: center; }
+  .card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 20px;
+    padding: 14px; box-shadow: 0 30px 60px rgba(0,0,0,.5); transition: transform .2s; }
+  #chat { height: 50vh; overflow-y: auto; }
+  .msg { padding: 10px 14px; margin: 8px 0; border-radius: 14px; white-space: pre-wrap; animation: pop .5s ease; }
+  .user { background: linear-gradient(135deg, #6366f1, #06b6d4); margin-left: 50px; }
+  .ai { background: rgba(255,255,255,.15); margin-right: 50px; }
+  @keyframes pop { from { opacity: 0; transform: perspective(600px) rotateX(-90deg); } }
   form { display: flex; gap: 8px; margin-top: 12px; }
-  input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 8px; }
-  button { padding: 12px 20px; border: 0; border-radius: 8px; background: #2563eb; color: white; }
+  input { flex: 1; min-width: 0; padding: 12px; font-size: 16px; border-radius: 10px; border: 0; }
+  button { padding: 12px 20px; border: 0; border-radius: 10px; color: white; background: #6366f1;
+    box-shadow: 0 5px 0 #3730a3; cursor: pointer; }
+  button:active { transform: translateY(5px); box-shadow: none; }
 </style>
 </head>
 <body>
-<h2>Shop AI Assistant</h2>
-<div id="chat"></div>
-<form id="form">
-  <input id="q" placeholder="Ask about our shop..." maxlength="300" required>
-  <button>Send</button>
-</form>
+<canvas id="bg"></canvas>
+<div class="wrap">
+  <div class="scene"><div class="cube">
+    <div>AI</div><div>AI</div><div>AI</div><div>AI</div><div>AI</div><div>AI</div>
+  </div></div>
+  <h2>Shop AI Assistant</h2>
+  <div class="card" id="card">
+    <div id="chat"></div>
+    <form id="form">
+      <input id="q" placeholder="Ask about our shop..." maxlength="300" required>
+      <button>Send</button>
+    </form>
+  </div>
+</div>
 <script>
 const chat = document.getElementById("chat");
 const q = document.getElementById("q");
@@ -53,6 +82,42 @@ document.getElementById("form").onsubmit = async (e) => {
     reply.textContent = "Error. Please try again.";
   }
 };
+
+const card = document.getElementById("card");
+document.onpointermove = (e) => {
+  if (e.pointerType !== "mouse") return;
+  const x = e.clientX / innerWidth - 0.5;
+  const y = e.clientY / innerHeight - 0.5;
+  card.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+};
+
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+resize();
+onresize = resize;
+
+const stars = Array.from({length: 200}, () => ({
+  x: Math.random() * 2000 - 1000,
+  y: Math.random() * 2000 - 1000,
+  z: Math.random() * 1000 + 1
+}));
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#a5f3fc";
+  for (const s of stars) {
+    s.z -= 2;
+    if (s.z < 1) s.z = 1000;
+    const k = 300 / s.z;
+    ctx.beginPath();
+    ctx.arc(canvas.width / 2 + s.x * k, canvas.height / 2 + s.y * k,
+            Math.min(k, 3), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
 </script>
 </body>
 </html>
