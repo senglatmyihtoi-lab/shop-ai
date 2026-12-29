@@ -14,7 +14,7 @@ def ask(data: Question):
     q = embed(model="nomic-embed-text", input=data.question).embeddings[0]
     info = "\n".join(collection.query(query_embeddings=[q], n_results=2)["documents"][0])
     prompt = f"Information:\n{info}\n\nUsing the information above, answer this question: {data.question}"
-    response = chat(model="llama3.2:3b", messages=[{"role": "user", "content": prompt}])
+    response = chat(model="llama3.2:1b", messages=[{"role": "user", "content": prompt}])
     return {"answer": response.message.content, "found": info}
 
 from fastapi.responses import FileResponse
